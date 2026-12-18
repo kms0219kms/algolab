@@ -174,11 +174,6 @@
   }
 }
 
-/* The HTML fallback covers the initial module download and router startup. */
-#root:not(:empty) + .page-loading {
-  display: none;
-}
-
 .page-loading {
   display: flex;
   min-height: 40svh;

@@ -88,6 +88,8 @@ export const SPEED_LIMITS = { min: 1, max: 2000 } as const
 /** Upper bound on logical steps per animation frame, protecting the UI thread. */
 const MAX_STEPS_PER_FRAME = 500
 
+type SweepListener = (runnerIndex: number, position: number | null) => void
+
 export class PlaybackController {
   runners: SortRunner[]
   status: PlaybackStatus = "idle"
@@ -99,6 +101,8 @@ export class PlaybackController {
   private carry = 0
   private readonly listeners = new Set<() => void>()
   private readonly statusListeners = new Set<(s: PlaybackStatus) => void>()
+  private readonly sweepListeners = new Set<SweepListener>()
+  private readonly sweepHandles = new Map<number, number>()
   private readonly scheduler: Scheduler
 
   constructor(
@@ -124,6 +128,12 @@ export class PlaybackController {
     return () => this.statusListeners.delete(listener)
   }
 
+  /** One presentation-only pass over the final values. Null clears the last marker. */
+  onCompletionSweep(listener: SweepListener): () => void {
+    this.sweepListeners.add(listener)
+    return () => this.sweepListeners.delete(listener)
+  }
+
   get finished(): boolean {
     return this.runners.every((r) => r.done)
   }
@@ -135,7 +145,11 @@ export class PlaybackController {
   /** One synchronized logical step: every unfinished runner advances by exactly one event. */
   stepOnce(): boolean {
     if (this.finished) return false
-    for (const r of this.runners) r.step()
+    for (const [index, runner] of this.runners.entries()) {
+      if (runner.done) continue
+      runner.step()
+      if (runner.done) this.startCompletionSweep(index)
+    }
     this.tick++
     if (this.finished) this.setStatus("completed")
     return true
@@ -163,6 +177,7 @@ export class PlaybackController {
 
   /** Runs to completion immediately (bounded by the visualization size limit). */
   finish() {
+    if (this.finished) return
     this.stopLoop()
     while (this.stepOnce()) {
       /* advance */
@@ -174,6 +189,10 @@ export class PlaybackController {
     this.stopLoop()
     this.listeners.clear()
     this.statusListeners.clear()
+    for (const handle of this.sweepHandles.values())
+      this.scheduler.cancel(handle)
+    this.sweepHandles.clear()
+    this.sweepListeners.clear()
   }
 
   private frame = (time: number) => {
@@ -191,6 +210,29 @@ export class PlaybackController {
     this.emit()
     if (this.status === "running")
       this.handle = this.scheduler.request(this.frame)
+  }
+
+  private startCompletionSweep(runnerIndex: number) {
+    const length = this.runners[runnerIndex].values.length
+    if (!length || !this.sweepListeners.size) return
+    const interval = Math.min(90, Math.max(20, 1200 / length))
+    let index = 0
+    let nextTime = 0
+    const advance = (time: number) => {
+      if (time >= nextTime) {
+        const position = index < length ? index : null
+        for (const listener of this.sweepListeners)
+          listener(runnerIndex, position)
+        if (position === null) {
+          this.sweepHandles.delete(runnerIndex)
+          return
+        }
+        index++
+        nextTime = time + interval
+      }
+      this.sweepHandles.set(runnerIndex, this.scheduler.request(advance))
+    }
+    this.sweepHandles.set(runnerIndex, this.scheduler.request(advance))
   }
 
   private stopLoop() {

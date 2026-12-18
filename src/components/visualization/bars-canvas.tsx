@@ -41,7 +41,8 @@ export function drawBars(
   height: number,
   state: RunnerState,
   palette: Palette,
-  maxValue: number
+  maxValue: number,
+  sweepIndex: number | null = null
 ) {
   const { values, sorted, lastEvent, highlight } = state
   const n = values.length
@@ -67,6 +68,7 @@ export function drawBars(
       role[lastEvent.i] = role[lastEvent.j] = 2
     else if (lastEvent.type === "write") role[lastEvent.i] = 3
   }
+  if (sweepIndex !== null) role[sweepIndex] = 4
   const colors = [
     palette.bar,
     palette.compare,
@@ -137,6 +139,8 @@ export function BarsCanvas({
     let maxValue = 1
     for (const v of runner.values) maxValue = Math.max(maxValue, v)
 
+    let sweepIndex: number | null = null
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)")
     const draw = () => {
       if (size.w === 0) return
       ctx.setTransform(
@@ -147,7 +151,15 @@ export function BarsCanvas({
         0,
         0
       )
-      drawBars(ctx, size.w, size.h, runner, palette, maxValue)
+      drawBars(
+        ctx,
+        size.w,
+        size.h,
+        runner,
+        palette,
+        maxValue,
+        motion.matches ? null : sweepIndex
+      )
     }
     const resize = () => {
       const rect = canvas.getBoundingClientRect()
@@ -169,11 +181,19 @@ export function BarsCanvas({
       attributeFilter: ["class"],
     })
     const unsubscribe = controller.subscribe(draw)
+    const stopSweep = controller.onCompletionSweep((runnerIndex, position) => {
+      if (runnerIndex !== index) return
+      sweepIndex = position
+      if (!motion.matches || position === null) draw()
+    })
+    motion.addEventListener("change", draw)
     resize()
     return () => {
       observer.disconnect()
       themeObserver.disconnect()
       unsubscribe()
+      stopSweep()
+      motion.removeEventListener("change", draw)
     }
   }, [controller, index])
 

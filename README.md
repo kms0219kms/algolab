@@ -10,7 +10,7 @@ Everything runs in the browser: no backend, no database, no accounts.
 
 - **Side-by-side visualization** of two algorithms on identical seeded input (Canvas), synchronized by *logical steps*,
   with play / pause / step / run-to-end / reset, speed control, live comparison / swap / write counters, current-operation
-  description, pseudocode line highlighting and a legend that does not rely on color alone.
+  description, optional stereo sorting tones and a left-to-right pass as each panel finishes, pseudocode line highlighting and a legend that does not rely on color alone.
 - **Benchmark engine in a Web Worker**: deterministic datasets, warm-up, adaptive batching for small inputs,
   rotated execution order, raw samples, median / mean / standard deviation / IQR / CV, low-confidence flags, output
   verification, and deterministic operation counts from separate instrumented runs. Cancellation terminates the worker.

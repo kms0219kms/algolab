@@ -68,15 +68,74 @@ describe("PlaybackController", () => {
     }
   })
 
-  it("finished runners stop advancing while the other continues", () => {
-    const c = new PlaybackController(
-      ["insertion", "bubble"],
-      generateDataset({ seed: 1, distribution: "sorted", size: 16 }),
-      10
-    )
+  it.each(["play", "step", "finish"] as const)(
+    "sweeps every result index exactly once after %s completes",
+    (mode) => {
+      const clock = manualScheduler()
+      const c = new PlaybackController(
+        ["insertion", "merge"],
+        [4, 2, 3, 1],
+        2000,
+        clock.scheduler
+      )
+      const positions: (number | null)[][] = [[], []]
+      c.onCompletionSweep((runner, index) => {
+        expect(c.runners[runner].done).toBe(true)
+        positions[runner].push(index)
+      })
+      let time = 0
+      c[mode]()
+      while (!c.finished) {
+        if (mode === "step") c.step()
+        else clock.flush((time += 100))
+      }
+      const finalTick = c.tick
+      c.finish()
+      while (clock.pending()) clock.flush((time += 100))
+      for (const pass of positions) expect(pass).toEqual([0, 1, 2, 3, null])
+      expect(c.tick).toBe(finalTick)
+    }
+  )
+
+  it("cancels the final sweep when the session is disposed", () => {
+    const clock = manualScheduler()
+    const c = new PlaybackController(["bubble"], [2, 1], 60, clock.scheduler)
+    const positions: (number | null)[] = []
+    c.onCompletionSweep((_, index) => positions.push(index))
     c.finish()
-    // insertion on sorted input finishes much earlier than bubble's event stream? both linear here; just ensure consistency
-    expect(c.runners.every((r) => r.done)).toBe(true)
-    expect(c.tick).toBe(Math.max(...c.runners.map((r) => r.steps)))
+    clock.flush(0)
+    c.dispose()
+    expect(clock.pending()).toBe(0)
+    expect(positions).toEqual([0])
   })
+
+  it.each([true, false])(
+    "starts the faster panel's sweep while its peer keeps sorting (left first: %s)",
+    (leftFirst) => {
+      const clock = manualScheduler()
+      const c = new PlaybackController(
+        leftFirst ? ["insertion", "selection"] : ["selection", "insertion"],
+        generateDataset({ seed: 1, distribution: "sorted", size: 32 }),
+        60,
+        clock.scheduler
+      )
+      const fast = leftFirst ? 0 : 1
+      const slow = 1 - fast
+      const firstBars: number[] = []
+      c.onCompletionSweep((runner, index) => {
+        if (index === 0) firstBars.push(runner)
+      })
+      c.play()
+      let time = 0
+      while (!c.runners[fast].done) clock.flush((time += 17))
+      const steps = c.runners[slow].steps
+      clock.flush((time += 17))
+      expect(firstBars).toEqual([fast])
+      expect(c.runners[slow].done).toBe(false)
+      expect(c.runners[slow].steps).toBeGreaterThan(steps)
+      c.finish()
+      while (clock.pending()) clock.flush((time += 100))
+      expect(firstBars).toEqual([fast, slow])
+    }
+  )
 })

@@ -50,3 +50,77 @@ test("changing the seed does not affect the running session until reset", async 
     fingerprint ?? ""
   )
 })
+
+test("sorting tones follow playback only while sound is enabled", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const start = OscillatorNode.prototype.start
+    OscillatorNode.prototype.start = function (when) {
+      const root = document.documentElement
+      root.dataset.tones = String(Number(root.dataset.tones ?? 0) + 1)
+      root.dataset.pitch = String(this.frequency.value)
+      start.call(this, when)
+    }
+  })
+  await page.goto("/lab")
+  const sound = page.getByRole("button", { name: "정렬 소리" })
+  const step = page.getByTestId("step-button")
+  const root = page.locator("html")
+
+  await expect(sound).toHaveAttribute("aria-pressed", "false")
+  await step.click()
+  await step.click()
+  await expect(root).not.toHaveAttribute("data-tones")
+  await page.getByTestId("reset-button").click()
+  await sound.click()
+  await expect(sound).toHaveAttribute("aria-pressed", "true")
+  await step.click()
+  await step.click()
+  await expect(root).toHaveAttribute("data-tones", /[1-9]/)
+  const pitch = Number(await root.getAttribute("data-pitch"))
+  expect(pitch).toBeGreaterThanOrEqual(165)
+  expect(pitch).toBeLessThanOrEqual(1320)
+
+  await page.getByTestId("play-toggle").click()
+  await expect
+    .poll(async () => Number(await root.getAttribute("data-tones")))
+    .toBeGreaterThan(4)
+  await sound.click()
+  await expect(sound).toHaveAttribute("aria-pressed", "false")
+  const mutedCount = await root.getAttribute("data-tones")
+  await page.getByRole("button", { name: "끝까지" }).click()
+  await expect(root).toHaveAttribute("data-tones", mutedCount ?? "")
+})
+
+test("plays one ascending tone per sorted bar for each completed panel", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const pitches: number[] = []
+    const start = OscillatorNode.prototype.start
+    OscillatorNode.prototype.start = function (when) {
+      pitches.push(this.frequency.value)
+      document.documentElement.dataset.pitches = JSON.stringify(pitches)
+      start.call(this, when)
+    }
+  })
+  await page.goto("/lab")
+  const canvasLabel = await page
+    .getByTestId("sort-pane-0")
+    .getByRole("img")
+    .getAttribute("aria-label")
+  const size = Number(canvasLabel?.match(/원소 (\d+)개/)?.[1])
+  expect(size).toBeGreaterThan(0)
+  await page.getByRole("button", { name: "정렬 소리" }).click()
+  await page.getByRole("button", { name: "끝까지" }).click()
+  await expect
+    .poll(async () => {
+      const pitches: number[] = JSON.parse(
+        (await page.locator("html").getAttribute("data-pitches")) ?? "[]"
+      )
+      expect(pitches).toEqual([...pitches].sort((a, b) => a - b))
+      return pitches.length
+    })
+    .toBe(size * 2)
+})

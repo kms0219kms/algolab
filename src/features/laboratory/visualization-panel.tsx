@@ -9,6 +9,7 @@ import {
 import { useEffect, useId, useMemo, type KeyboardEvent } from "react"
 import { AlgorithmSelect } from "@/components/common/selects"
 import { SortPane } from "@/components/visualization/sort-pane"
+import { SortSoundButton } from "@/components/visualization/sort-sound-button"
 import { VizLegend } from "@/components/visualization/viz-legend"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
@@ -217,6 +218,7 @@ export function VisualizationPanel() {
           <RotateCcwIcon />
           초기화{dirty ? " (새 설정 적용)" : ""}
         </Button>
+        <SortSoundButton controller={controller} />
         <div className="ml-auto flex items-center gap-2 text-sm">
           <Badge
             variant={status === "running" ? "default" : "outline"}

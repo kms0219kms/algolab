@@ -94,3 +94,40 @@ Entries record what was actually done, decided, broken and fixed. Newest last.
   both loading states, page arrival, and the reduced-motion style.
 - Verification: `bun run check` passed (222 unit tests). Playwright passed 33 tests
   and skipped the mobile-only layout test on desktop.
+
+## Sorting audio
+
+- Added an opt-in sound toggle to the visualization toolbar. Comparison, swap and write
+  events generate short sine tones from 165 to 1320 Hz, panned toward the corresponding
+  panel. Continuous playback samples the latest visible operations to bound audio work.
+- The playback controller, experiment snapshot and benchmark worker are unchanged.
+- Verification: `bun run check` passed (222 unit tests). The full Playwright run had
+  33 passes including sound playback and muting, one mobile-only skip, and one startup
+  loading failure because the status element in the working copy of index.html was commented out.
+
+## Sorted result playback
+
+- All completion paths trigger one shared sweep from the first sorted value to the last.
+  Both canvases mark the same index, and enabled audio plays one centered tone per value.
+  Reduced motion keeps the final bars static. Reset and unmount cancel further sweep steps.
+- Verification: `bun run check` passed (226 unit tests), and all four visualization
+  Playwright tests passed, including a check of the final tone count and pitch order.
+
+## Initial HTML loading text
+
+- Removed the commented startup indicator and its unused CSS selector. The static HTML
+  intentionally omits loading text to avoid flashing it before styles apply.
+- Updated Playwright to check the initial HTML with JavaScript disabled. A separate
+  slow-navigation test still checks the styled router indicator and page transition.
+- Verification: `bun run check` passed (226 unit tests). The full Playwright suite
+  passed 36 tests with one mobile-only test skipped on desktop.
+
+## Independent completion playback
+
+- Each runner now starts its own final pass when it finishes. The canvas and audio
+  use the runner index so the moving marker and tones stay in that runner’s panel
+  and stereo channel. The other runner can continue sorting during the pass.
+- Added coverage for either panel finishing first and for one complete sequence per
+  runner across play, manual stepping and run-to-end.
+- Verification: `bun run check` passed (227 unit tests). Playwright passed 36 tests
+  with one mobile-only test skipped on desktop.

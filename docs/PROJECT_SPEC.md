@@ -42,6 +42,10 @@ Two algorithms side by side on separate copies of one seeded dataset (4–128 el
 start / pause / resume / step / run-to-end / reset; speed; distribution / size / seed; current operation; counters;
 pseudocode highlighting; legend; events generated lazily (never precomputed).
 
+Sound starts muted. During playback or a single step, a comparison, swap or write can sound a short tone.
+Higher values produce higher pitches. The two panels pan left and right. As each sort finishes, its panel highlights every final bar once,
+from left to right, and plays one tone per value on its own channel when sound is enabled. Reduced motion suppresses the moving marker.
+
 ## 6. Datasets
 
 Mulberry32 PRNG, `deriveSeed(seed, distributionCode, size)`; distributions uniform, sorted, reversed, nearly sorted,

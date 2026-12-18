@@ -25,7 +25,8 @@ Status legend: [ ] pending · [~] in progress · [x] done
 ## Phase 6 — Final quality
 - [x] Algorithm list/detail pages, about/methodology page, 404s, responsive checks, e2e suite, build verification
 - [x] Cloudflare config verified locally (dry-run + wrangler dev)
-- [x] Startup and route-loading feedback, page entrance transitions, and reduced-motion handling
+- [x] Slow route-loading feedback, page entrance transitions, and reduced-motion handling
+- [x] Optional stereo sorting tones during playback, manual stepping and each panel’s completion sweep
 
 ## Open items / ideas (not started)
 - [ ] Deploy to Cloudflare — **requires the owner's explicit authorization** (`bunx wrangler login`, `bun run deploy`).

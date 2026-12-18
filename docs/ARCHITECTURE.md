@@ -40,10 +40,16 @@ Dependency direction is strictly downward. `algorithms/` and `lib/` never import
 | `features/laboratory/use-benchmark-runner.ts` | Bridges write-only atoms and the module-level `BenchmarkClient`. |
 | `features/sharing/use-fragment-import.ts` | Reacts to `#e=` changes, decodes, applies via `applyExperimentAtom`. |
 
+The visualization toolbar creates a Web Audio context when sound is enabled. Its playback subscriber
+samples the latest operation per panel at up to 20 times per second during continuous playback.
+Each runner starts its own left-to-right sweep upon completion. Each sweep has a separate scheduled callback
+and sends its runner index to the corresponding canvas and stereo channel. Disposing the session cancels every sweep.
+Muting or leaving the visualization closes the context.
+
 ## Page loading and navigation
 
-The HTML entry shows a Korean loading status while the React root is empty. TanStack Router
-uses the same sorting-bar indicator for route loads pending after 180 ms, with no minimum
+The HTML entry leaves the React root empty to avoid a flash of unstyled loading text.
+TanStack Router renders the themed sorting-bar indicator for route loads pending after 180 ms, with no minimum
 display time. CSS animates the incoming page inside the main landmark, keeping the header
 and footer steady. Both animations run only when the user permits motion.
 

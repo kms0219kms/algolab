@@ -52,27 +52,21 @@ test.describe("direct navigation", () => {
   })
 })
 
-test("shows loading feedback during startup and slow navigation", async ({
-  page,
-}) => {
-  let resumeEntry!: () => void
-  const entryHeld = new Promise<void>((resolve) => {
-    resumeEntry = resolve
-  })
-  await page.route(/\/assets\/index-[^/]+\.js$/, async (route) => {
-    await entryHeld
-    await route.continue()
-  })
-  await page.goto("/", { waitUntil: "commit" })
-  const loading = page.getByRole("status").filter({ hasText: "불러오는 중" })
-  try {
-    await expect(loading).toBeVisible()
-  } finally {
-    resumeEntry()
-  }
-  await expect(page.getByTestId("cta-lab")).toBeVisible()
-  await expect(loading).toHaveCount(0)
+test.describe("initial HTML", () => {
+  test.use({ javaScriptEnabled: false })
 
+  test("omits loading text before the app starts", async ({ page }) => {
+    await page.goto("/")
+    await expect(page.locator("#root")).toBeAttached()
+    await expect(
+      page.getByText("페이지를 불러오는 중…", { exact: true })
+    ).toHaveCount(0)
+  })
+})
+
+test("shows loading feedback during slow navigation", async ({ page }) => {
+  await page.goto("/")
+  const loading = page.getByRole("status").filter({ hasText: "불러오는 중" })
   let resumeAbout!: () => void
   const aboutHeld = new Promise<void>((resolve) => {
     resumeAbout = resolve
