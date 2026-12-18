@@ -7,7 +7,20 @@
 
 @theme inline {
     --font-heading: var(--font-sans);
-    --font-sans: 'Inter Variable', sans-serif;
+    --font-sans: 'Inter Variable', 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', system-ui, sans-serif;
+    --font-mono: ui-monospace, 'JetBrains Mono', 'SFMono-Regular', 'Cascadia Code', Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', 'D2Coding', monospace;
+    --color-algo-bubble: var(--algo-bubble);
+    --color-algo-selection: var(--algo-selection);
+    --color-algo-insertion: var(--algo-insertion);
+    --color-algo-merge: var(--algo-merge);
+    --color-algo-quick: var(--algo-quick);
+    --color-algo-heap: var(--algo-heap);
+    --color-viz-compare: var(--viz-compare);
+    --color-viz-swap: var(--viz-swap);
+    --color-viz-write: var(--viz-write);
+    --color-viz-sorted: var(--viz-sorted);
+    --color-viz-focus: var(--viz-focus);
+    --color-viz-bar: var(--viz-bar);
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -72,7 +85,20 @@
     --chart-3: oklch(0.439 0 0);
     --chart-4: oklch(0.371 0 0);
     --chart-5: oklch(0.269 0 0);
-    --radius: 0.625rem;
+    --radius: 0.375rem;
+    /* Okabe–Ito derived palette (color-vision-deficiency friendly). Always paired with labels / dashes / glyphs. */
+    --algo-bubble: oklch(0.72 0.15 70);
+    --algo-selection: oklch(0.68 0.11 230);
+    --algo-insertion: oklch(0.58 0.12 165);
+    --algo-merge: oklch(0.50 0.13 250);
+    --algo-quick: oklch(0.60 0.18 40);
+    --algo-heap: oklch(0.62 0.13 340);
+    --viz-bar: oklch(0.70 0 0);
+    --viz-compare: oklch(0.75 0.16 75);
+    --viz-swap: oklch(0.58 0.20 30);
+    --viz-write: oklch(0.52 0.15 250);
+    --viz-sorted: oklch(0.60 0.13 160);
+    --viz-focus: oklch(0.55 0.17 320);
     --sidebar: oklch(0.985 0 0);
     --sidebar-foreground: oklch(0.145 0 0);
     --sidebar-primary: oklch(0.205 0 0);
@@ -115,6 +141,18 @@
     --sidebar-accent-foreground: oklch(0.985 0 0);
     --sidebar-border: oklch(1 0 0 / 10%);
     --sidebar-ring: oklch(0.556 0 0);
+    --algo-bubble: oklch(0.80 0.15 75);
+    --algo-selection: oklch(0.78 0.11 230);
+    --algo-insertion: oklch(0.72 0.13 165);
+    --algo-merge: oklch(0.68 0.14 250);
+    --algo-quick: oklch(0.70 0.17 40);
+    --algo-heap: oklch(0.74 0.13 340);
+    --viz-bar: oklch(0.50 0 0);
+    --viz-compare: oklch(0.82 0.15 80);
+    --viz-swap: oklch(0.68 0.19 30);
+    --viz-write: oklch(0.68 0.14 250);
+    --viz-sorted: oklch(0.70 0.13 160);
+    --viz-focus: oklch(0.72 0.15 320);
 }
 
 @layer base {
@@ -130,4 +168,16 @@
   html {
     @apply font-sans;
     }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

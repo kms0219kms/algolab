@@ -1,0 +1,59 @@
+# Development log
+
+Entries record what was actually done, decided, broken and fixed. Newest last.
+
+## 2026-12-18 — Phases 1–6 initial implementation (Claude Code)
+
+### Starting point
+- Repository contained a shadcn/ui **Base UI** Vite template (`components.json` style `base-luma`, `@base-ui/react`
+  1.10, React 19.3, Vite 8, TS 6, Tailwind v4) installed with Bun (`bun.lock`). Preserved and extended it.
+- The owner first specified pnpm, then amended the spec to **Bun** before any pnpm install happened, so no pnpm
+  artifacts were ever created. `packageManager: bun@1.4.5`.
+
+### Dependencies added (and why)
+- `@tanstack/react-router` + `@tanstack/router-plugin` (file-based routing), `jotai` (state, amendment),
+  `recharts` (charts), `zod` (schema validation) — all mandatory.
+- Dev: `vitest`, `@playwright/test`, `wrangler`, `fake-indexeddb` (IndexedDB in Node tests — no browser IndexedDB in
+  Vitest's node environment).
+- shadcn components via `bunx shadcn@latest add …` (Base UI variants; verified no Radix import anywhere).
+  `sonner` came with the toast component; its generated `next-themes` dependency was **removed** and the toaster now
+  reads the Jotai theme atom.
+- Not added: `motion` (Canvas covers visualization), jsdom/testing-library (domain logic and atoms are tested with
+  `createStore()` in Node; UI is covered by Playwright).
+
+### Decisions
+- Cloudflare: read the official SPA / static-assets docs. Assets-only config (no `main`) with
+  `not_found_handling: "single-page-application"`; Cloudflare Vite plugin is optional for static SPAs, so not used.
+- Algorithms: each has a plain `sort` and an instrumented generator. Considered a single implementation parameterized
+  by a probe object, rejected because the probe calls would distort timing. Equivalence is enforced by tests instead.
+- Quick sort: Hoare partition + median-of-three + explicit `Int32Array` stack, smaller part first (O(log n) stack).
+- Visualization events are pulled lazily from generators (no precomputed event arrays).
+- Benchmark: one dataset per size reused across repetitions; per-size seeded algorithm order, rotated each repetition.
+- Sharing envelope `v1.<json|gzip>.<base64url>`; gzip used only when shorter. Limits: 24 000 encoded chars, 128 KiB
+  decoded (checked while streaming), 6 000-char share-URL budget.
+- The `/lab` search validator is hand-written so Zod is not pulled into the entry chunk; Recharts results view is
+  lazy-loaded. Entry chunk ≈ 184 kB gzip (react-dom, Base UI, router); warning threshold raised to 600 kB with a note.
+
+### Problems encountered and fixes
+- TS 6 typed-array generics: `CompressionStream`/`DecompressionStream` reject `ReadableStream<Uint8Array<ArrayBufferLike>>`.
+  Fixed by typing byte buffers as `Uint8Array<ArrayBuffer>` and the source stream as `ReadableStream<BufferSource>`
+  (no casts).
+- `eslint-plugin-react-hooks` v7 `set-state-in-effect`: draft inputs synced via effects were rewritten to the
+  "adjust state during render" pattern.
+- First browser run showed many **low-confidence** rows for small n: calibration used a single cold (pre-JIT) run, so
+  batch sizes were underestimated. Replaced with adaptive calibration (grow k until a batch ≥ 10 ms, ≤ 12 rounds).
+  Low-confidence flags disappeared for n ≥ 500 on the dev machine.
+- Recharts legend overlapped the x-axis label → legend moved to the top, axis labels added.
+- E2E: Base UI `Switch` renders a hidden `<input>` sharing the label → tests use `getByRole("switch")`. The cancel test's
+  first config exceeded the hard workload cap (button correctly disabled) → reduced to a heavy-but-allowed config that
+  exercises the confirmation dialog.
+- Tooling: `pkill -f`/`pgrep -f` with a pattern also matched the invoking shell and killed it; processes are now
+  stopped by PID only.
+
+### Verification (actual results on this machine)
+- `bun run check`: typecheck ✓, lint ✓ (0 problems), Vitest **203 passed** (7 files), production build ✓.
+- `bun run test:e2e` (Chromium headless shell 161, desktop + Pixel 7 projects): **32 passed, 1 skipped**
+  (mobile-only test skipped in the desktop project).
+- `bunx wrangler deploy --dry-run`: config valid, 28 asset files, no bindings. `wrangler dev`: `/`, `/lab`,
+  `/algorithms/quick`, `/history` all return `index.html` (SPA fallback). **Not deployed** (no authorization requested).
+- Manual screenshots (light, dark, mobile) reviewed for layout; no console errors on any route.

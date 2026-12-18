@@ -22,3 +22,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Testing / tooling
+coverage
+test-results
+playwright-report
+.wrangler
+.dev.vars*
