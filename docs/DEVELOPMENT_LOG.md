@@ -57,3 +57,40 @@ Entries record what was actually done, decided, broken and fixed. Newest last.
 - `bunx wrangler deploy --dry-run`: config valid, 28 asset files, no bindings. `wrangler dev`: `/`, `/lab`,
   `/algorithms/quick`, `/history` all return `index.html` (SPA fallback). **Not deployed** (no authorization requested).
 - Manual screenshots (light, dark, mobile) reviewed for layout; no console errors on any route.
+
+## 2026-12-18 — Pseudocode converted to Cambridge IGCSE 0478 conventions
+
+### What changed
+- All six `info.pseudocode` listings rewritten in Cambridge IGCSE Computer Science 0478 (2026–2028, v6) style:
+  uppercase keywords, PascalCase identifiers, `←`, `<>`/`<=`/`>=`, `DIV`, explicit `DECLARE`s, one-based
+  `Values : ARRAY[1:N] OF INTEGER`, 4-space blocks, THEN/ELSE indented 2, procedures (`Swap`, `Push`, `SiftDown`,
+  `MergeSort`) defined before the main program, `//` comments. No blank or continuation lines are needed, so every
+  line is a numbered statement line.
+- Faithfulness to the implementations: index arithmetic shifted to one-based (merge split `DIV(Low + High - 1, 2)`
+  reproduces the zero-based `(lo + hi) >>> 1` split exactly; heap children `2 * Root`, `2 * Root + 1`; quick sort
+  `DIV(Low + High, 2)` and the push-order test are unchanged in form). `break`/`return`/`continue` have no IGCSE
+  equivalent, so bubble sort uses a `Swapped`-guarded WHILE, insertion sort and `SiftDown` use a `Done` flag, Hoare
+  partition uses REPEAT…UNTIL, and the quick-sort `continue` became `IF Low < High`. Because IGCSE `AND` is not
+  short-circuit, guarded array reads (insertion `j >= 1`, heap `Child < Size`) are nested IFs.
+- Event `line` indices remapped in every instrumented generator (now one event per precise line, e.g. each
+  median-of-three comparison has its own line). Highlight labels and `describeEvent` now show one-based indices
+  (`Values[i + 1]`, `분할 [lo..hi]`, `Key =`, `Pivot =`) so they match the listing. Event payloads, operation counts
+  and sorting behavior are unchanged, so `ALGORITHM_IMPLEMENTATION_VERSION` was not bumped.
+- `PseudocodeView` uses a new `font-pseudocode` theme font (`'Courier New', Courier, monospace`).
+- New `tests/unit/pseudocode.test.ts`: structural validator (indentation, THEN/ELSE offset, matched block
+  terminators, ASCII + `←` only, no `_`/`==`/`!=`/`&&`, procedures before main program) and an event→line check
+  (compares on `IF`/`UNTIL` lines, swaps on `CALL Swap`, writes on `Values[...] ←`, `complete` on the last line).
+
+### Verification
+- `bun run check`: typecheck ✓, lint ✓, Vitest **222 passed** (8 files), build ✓.
+- `bun run test:e2e`: **32 passed, 1 skipped**.
+
+## Page loading and transitions
+
+- Added themed sorting bars and Korean status text for startup and slow route loads.
+  Incoming page content fades and moves up 4 px over 180 ms. Reduced-motion mode keeps
+  the status static and shows incoming content immediately.
+- Added a Playwright test that holds the initial script and a lazy route chunk to verify
+  both loading states, page arrival, and the reduced-motion style.
+- Verification: `bun run check` passed (222 unit tests). Playwright passed 33 tests
+  and skipped the mobile-only layout test on desktop.

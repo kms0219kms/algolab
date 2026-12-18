@@ -28,9 +28,7 @@ function RootLayout() {
         </main>
         <footer className="border-t">
           <div className="mx-auto flex max-w-7xl flex-col gap-1 px-3 py-4 text-xs text-muted-foreground sm:flex-row sm:justify-between sm:px-6">
-            <span>
-              AlgoLab — 프로그램드월드(Programmed World) 개인 프로젝트
-            </span>
+            <span>AlgoLab</span>
             <span>
               모든 계산은 브라우저에서 실행되며 서버로 전송되지 않습니다.
             </span>

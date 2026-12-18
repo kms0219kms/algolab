@@ -26,16 +26,54 @@ const info: AlgorithmInfo = {
     "최악의 경우에도 O(n log n)이며 추가 메모리가 O(1)입니다. 다만 메모리 접근이 흩어져 있어 캐시 효율이 낮고, 실제 측정에서는 퀵 정렬보다 느린 경우가 많습니다.",
   ],
   pseudocode: [
-    "procedure heapSort(A)",
-    "  for i ← ⌊n / 2⌋ − 1 down to 0: siftDown(A, i, n)   ▷ heapify",
-    "  for end ← n − 1 down to 1",
-    "    swap A[0], A[end]; A[end] is final",
-    "    siftDown(A, 0, end)",
-    "procedure siftDown(A, root, size)",
-    "  loop: child ← 2·root + 1; if child ≥ size: return",
-    "    if child + 1 < size and A[child] < A[child + 1]: child ← child + 1",
-    "    if A[root] ≥ A[child]: return",
-    "    swap A[root], A[child]; root ← child",
+    "DECLARE N : INTEGER",
+    "DECLARE Values : ARRAY[1:N] OF INTEGER",
+    "PROCEDURE Swap(Index1 : INTEGER, Index2 : INTEGER)",
+    "    DECLARE Temp : INTEGER",
+    "    Temp ← Values[Index1]",
+    "    Values[Index1] ← Values[Index2]",
+    "    Values[Index2] ← Temp",
+    "ENDPROCEDURE",
+    "PROCEDURE SiftDown(Start : INTEGER, Size : INTEGER)",
+    "    DECLARE Root : INTEGER",
+    "    DECLARE Child : INTEGER",
+    "    DECLARE Done : BOOLEAN",
+    "    Root ← Start",
+    "    Done ← FALSE",
+    "    WHILE NOT Done DO",
+    "        Child ← 2 * Root",
+    "        IF Child > Size",
+    "          THEN",
+    "            Done ← TRUE",
+    "          ELSE",
+    "            IF Child < Size",
+    "              THEN",
+    "                IF Values[Child] < Values[Child + 1]",
+    "                  THEN",
+    "                    Child ← Child + 1",
+    "                ENDIF",
+    "            ENDIF",
+    "            IF Values[Root] >= Values[Child]",
+    "              THEN",
+    "                Done ← TRUE",
+    "              ELSE",
+    "                CALL Swap(Root, Child)",
+    "                Root ← Child",
+    "            ENDIF",
+    "        ENDIF",
+    "    ENDWHILE",
+    "ENDPROCEDURE",
+    "DECLARE i : INTEGER",
+    "DECLARE Last : INTEGER",
+    "// build a max-heap",
+    "FOR i ← DIV(N, 2) TO 1 STEP -1",
+    "    CALL SiftDown(i, N)",
+    "NEXT i",
+    "FOR Last ← N TO 2 STEP -1",
+    "    CALL Swap(1, Last)",
+    "    // Values[Last] is now in its final position",
+    "    CALL SiftDown(1, Last - 1)",
+    "NEXT Last",
   ],
   useCases: [
     "최악의 경우 시간과 O(1) 메모리를 모두 보장해야 할 때",
@@ -86,7 +124,7 @@ export function* heapSortInstrumented(
       indices: [i],
       range: [0, n],
       label: "heapify",
-      line: 1,
+      line: 41,
     }
     yield* siftDownInstrumented(a, i, n)
   }
@@ -94,11 +132,11 @@ export function* heapSortInstrumented(
     const t = a[0]
     a[0] = a[end]
     a[end] = t
-    yield { type: "swap", i: 0, j: end, line: 3 }
-    yield { type: "sorted", indices: [end], line: 3 }
+    yield { type: "swap", i: 0, j: end, line: 44 }
+    yield { type: "sorted", indices: [end], line: 45 }
     yield* siftDownInstrumented(a, 0, end)
   }
-  yield { type: "complete", line: 2 }
+  yield { type: "complete", line: 47 }
 }
 
 function* siftDownInstrumented(
@@ -111,15 +149,15 @@ function* siftDownInstrumented(
     let child = 2 * root + 1
     if (child >= size) return
     if (child + 1 < size) {
-      yield { type: "compare", i: child, j: child + 1, line: 7 }
+      yield { type: "compare", i: child, j: child + 1, line: 22 }
       if (a[child] < a[child + 1]) child++
     }
-    yield { type: "compare", i: root, j: child, line: 8 }
+    yield { type: "compare", i: root, j: child, line: 27 }
     if (a[root] >= a[child]) return
     const t = a[root]
     a[root] = a[child]
     a[child] = t
-    yield { type: "swap", i: root, j: child, line: 9 }
+    yield { type: "swap", i: root, j: child, line: 31 }
     root = child
   }
 }

@@ -25,17 +25,46 @@ const info: AlgorithmInfo = {
     "재귀 깊이는 ⌈log₂ n⌉이고, 입력 형태와 관계없이 O(n log n) 시간을 보장합니다. 대신 길이 n의 보조 배열이 필요합니다.",
   ],
   pseudocode: [
-    "procedure mergeSort(A, lo, hi)      ▷ hi is exclusive",
-    "  if hi − lo ≤ 1: return",
-    "  mid ← ⌊(lo + hi) / 2⌋",
-    "  mergeSort(A, lo, mid); mergeSort(A, mid, hi)",
-    "  copy A[lo..hi) into aux",
-    "  i ← lo; j ← mid; k ← lo",
-    "  while i < mid and j < hi",
-    "    if aux[j] < aux[i]: A[k] ← aux[j]; j ← j + 1",
-    "    else:               A[k] ← aux[i]; i ← i + 1",
-    "    k ← k + 1",
-    "  copy aux[i..mid) into A[k..]     ▷ right rest is already in place",
+    "DECLARE N : INTEGER",
+    "DECLARE Values : ARRAY[1:N] OF INTEGER",
+    "DECLARE Aux : ARRAY[1:N] OF INTEGER",
+    "PROCEDURE MergeSort(Low : INTEGER, High : INTEGER)",
+    "    DECLARE Mid : INTEGER",
+    "    DECLARE i : INTEGER",
+    "    DECLARE j : INTEGER",
+    "    DECLARE k : INTEGER",
+    "    IF Low < High",
+    "      THEN",
+    "        // left half gets DIV(High - Low + 1, 2) items",
+    "        Mid ← DIV(Low + High - 1, 2)",
+    "        CALL MergeSort(Low, Mid)",
+    "        CALL MergeSort(Mid + 1, High)",
+    "        FOR k ← Low TO High",
+    "            Aux[k] ← Values[k]",
+    "        NEXT k",
+    "        i ← Low",
+    "        j ← Mid + 1",
+    "        k ← Low",
+    "        WHILE i <= Mid AND j <= High DO",
+    "            IF Aux[j] < Aux[i]",
+    "              THEN",
+    "                Values[k] ← Aux[j]",
+    "                j ← j + 1",
+    "              ELSE",
+    "                Values[k] ← Aux[i]",
+    "                i ← i + 1",
+    "            ENDIF",
+    "            k ← k + 1",
+    "        ENDWHILE",
+    "        WHILE i <= Mid DO",
+    "            Values[k] ← Aux[i]",
+    "            i ← i + 1",
+    "            k ← k + 1",
+    "        ENDWHILE",
+    "        // the rest of the right half is already in place",
+    "    ENDIF",
+    "ENDPROCEDURE",
+    "CALL MergeSort(1, N)",
   ],
   useCases: [
     "최악의 경우에도 O(n log n)을 보장해야 할 때",
@@ -100,7 +129,7 @@ export function* mergeSortInstrumented(
     const aux = new Float64Array(n)
     yield* sortRangeInstrumented(a, aux, 0, n)
   }
-  yield { type: "complete", line: 1 }
+  yield { type: "complete", line: 39 }
 }
 
 function* sortRangeInstrumented(
@@ -115,8 +144,8 @@ function* sortRangeInstrumented(
     type: "highlight",
     indices: [mid],
     range: [lo, hi],
-    label: `분할 [${lo}, ${hi})`,
-    line: 2,
+    label: `분할 [${lo + 1}..${hi}]`,
+    line: 11,
   }
   yield* sortRangeInstrumented(a, aux, lo, mid)
   yield* sortRangeInstrumented(a, aux, mid, hi)
@@ -125,28 +154,28 @@ function* sortRangeInstrumented(
     type: "highlight",
     indices: [],
     range: [lo, hi],
-    label: `병합 [${lo}, ${hi})`,
-    line: 4,
+    label: `병합 [${lo + 1}..${hi}]`,
+    line: 14,
   }
   let i = lo
   let j = mid
   let k = lo
   while (i < mid && j < hi) {
-    yield { type: "compare", i, j, line: 7 }
+    yield { type: "compare", i, j, line: 21 }
     if (aux[j] < aux[i]) {
       a[k] = aux[j]
-      yield { type: "write", i: k, value: aux[j], line: 7 }
+      yield { type: "write", i: k, value: aux[j], line: 23 }
       j++
     } else {
       a[k] = aux[i]
-      yield { type: "write", i: k, value: aux[i], line: 8 }
+      yield { type: "write", i: k, value: aux[i], line: 26 }
       i++
     }
     k++
   }
   while (i < mid) {
     a[k] = aux[i]
-    yield { type: "write", i: k, value: aux[i], line: 10 }
+    yield { type: "write", i: k, value: aux[i], line: 32 }
     i++
     k++
   }

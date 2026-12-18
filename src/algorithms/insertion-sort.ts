@@ -20,15 +20,30 @@ const info: AlgorithmInfo = {
     "이미 정렬된 입력에서는 각 원소마다 비교 1회로 끝나 O(n)이며, 거의 정렬된 입력에서 매우 빠릅니다. 이 성질 때문에 Timsort, introsort 같은 하이브리드 정렬이 작은 구간에 삽입 정렬을 사용합니다.",
   ],
   pseudocode: [
-    "procedure insertionSort(A)",
-    "  for i ← 1 to n − 1",
-    "    key ← A[i]",
-    "    j ← i − 1",
-    "    while j ≥ 0 and A[j] > key",
-    "      A[j + 1] ← A[j]            ▷ shift right",
-    "      j ← j − 1",
-    "    if j + 1 ≠ i: A[j + 1] ← key",
-    "  done",
+    "DECLARE N : INTEGER",
+    "DECLARE Values : ARRAY[1:N] OF INTEGER",
+    "DECLARE i : INTEGER",
+    "DECLARE j : INTEGER",
+    "DECLARE Key : INTEGER",
+    "DECLARE Done : BOOLEAN",
+    "FOR i ← 2 TO N",
+    "    Key ← Values[i]",
+    "    j ← i - 1",
+    "    Done ← FALSE",
+    "    WHILE j >= 1 AND NOT Done DO",
+    "        IF Values[j] > Key",
+    "          THEN",
+    "            Values[j + 1] ← Values[j]   // shift right",
+    "            j ← j - 1",
+    "          ELSE",
+    "            Done ← TRUE",
+    "        ENDIF",
+    "    ENDWHILE",
+    "    IF j + 1 <> i",
+    "      THEN",
+    "        Values[j + 1] ← Key",
+    "    ENDIF",
+    "NEXT i",
   ],
   useCases: [
     "작은 배열(수십 개 이하) 또는 거의 정렬된 데이터",
@@ -65,24 +80,24 @@ export function* insertionSortInstrumented(
       type: "highlight",
       indices: [i],
       range: [0, i + 1],
-      label: `key = ${key}`,
-      line: 2,
+      label: `Key = ${key}`,
+      line: 7,
     }
     let j = i - 1
     for (;;) {
       if (j < 0) break
-      yield { type: "compareValue", i: j, value: key, line: 4 }
+      yield { type: "compareValue", i: j, value: key, line: 11 }
       if (!(a[j] > key)) break
       a[j + 1] = a[j]
-      yield { type: "write", i: j + 1, value: a[j], line: 5 }
+      yield { type: "write", i: j + 1, value: a[j], line: 13 }
       j--
     }
     if (j + 1 !== i) {
       a[j + 1] = key
-      yield { type: "write", i: j + 1, value: key, line: 7 }
+      yield { type: "write", i: j + 1, value: key, line: 21 }
     }
   }
-  yield { type: "complete", line: 8 }
+  yield { type: "complete", line: 23 }
 }
 
 export const insertion: SortAlgorithm = {

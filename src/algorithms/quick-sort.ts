@@ -27,19 +27,76 @@ const info: AlgorithmInfo = {
     "재귀 대신 명시적 스택을 사용하고, 항상 더 작은 부분을 먼저 처리하도록 큰 부분을 스택 아래에 넣습니다. 따라서 스택 깊이는 O(log n)으로 제한되어 스택 오버플로가 발생하지 않습니다.",
   ],
   pseudocode: [
-    "procedure quickSort(A)",
-    "  push (0, n − 1)",
-    "  while stack not empty: (lo, hi) ← pop",
-    "    if lo ≥ hi: continue",
-    "    mid ← ⌊(lo + hi) / 2⌋; order A[lo], A[mid], A[hi]   ▷ median-of-three",
-    "    pivot ← A[mid]; i ← lo − 1; j ← hi + 1",
-    "    loop                                ▷ Hoare partition",
-    "      do i ← i + 1 while A[i] < pivot",
-    "      do j ← j − 1 while A[j] > pivot",
-    "      if i ≥ j: break",
-    "      swap A[i], A[j]",
-    "    push larger of (lo, j) / (j + 1, hi), then the smaller",
-    "  done",
+    "DECLARE N : INTEGER",
+    "DECLARE Values : ARRAY[1:N] OF INTEGER",
+    "DECLARE Stack : ARRAY[1:128] OF INTEGER",
+    "DECLARE Top : INTEGER",
+    "PROCEDURE Swap(Index1 : INTEGER, Index2 : INTEGER)",
+    "    DECLARE Temp : INTEGER",
+    "    Temp ← Values[Index1]",
+    "    Values[Index1] ← Values[Index2]",
+    "    Values[Index2] ← Temp",
+    "ENDPROCEDURE",
+    "PROCEDURE Push(Left : INTEGER, Right : INTEGER)",
+    "    Stack[Top + 1] ← Left",
+    "    Stack[Top + 2] ← Right",
+    "    Top ← Top + 2",
+    "ENDPROCEDURE",
+    "DECLARE Low : INTEGER",
+    "DECLARE High : INTEGER",
+    "DECLARE Mid : INTEGER",
+    "DECLARE Pivot : INTEGER",
+    "DECLARE i : INTEGER",
+    "DECLARE j : INTEGER",
+    "Top ← 0",
+    "CALL Push(1, N)",
+    "WHILE Top > 0 DO",
+    "    High ← Stack[Top]",
+    "    Low ← Stack[Top - 1]",
+    "    Top ← Top - 2",
+    "    IF Low < High",
+    "      THEN",
+    "        // median-of-three pivot selection",
+    "        Mid ← DIV(Low + High, 2)",
+    "        IF Values[Mid] < Values[Low]",
+    "          THEN",
+    "            CALL Swap(Mid, Low)",
+    "        ENDIF",
+    "        IF Values[High] < Values[Low]",
+    "          THEN",
+    "            CALL Swap(High, Low)",
+    "        ENDIF",
+    "        IF Values[High] < Values[Mid]",
+    "          THEN",
+    "            CALL Swap(High, Mid)",
+    "        ENDIF",
+    "        Pivot ← Values[Mid]",
+    "        // Hoare partition",
+    "        i ← Low - 1",
+    "        j ← High + 1",
+    "        REPEAT",
+    "            REPEAT",
+    "                i ← i + 1",
+    "            UNTIL Values[i] >= Pivot",
+    "            REPEAT",
+    "                j ← j - 1",
+    "            UNTIL Values[j] <= Pivot",
+    "            IF i < j",
+    "              THEN",
+    "                CALL Swap(i, j)",
+    "            ENDIF",
+    "        UNTIL i >= j",
+    "        // push the smaller part last so it is sorted next",
+    "        IF j - Low < High - j - 1",
+    "          THEN",
+    "            CALL Push(j + 1, High)",
+    "            CALL Push(Low, j)",
+    "          ELSE",
+    "            CALL Push(Low, j)",
+    "            CALL Push(j + 1, High)",
+    "        ENDIF",
+    "    ENDIF",
+    "ENDWHILE",
   ],
   useCases: [
     "일반적인 메모리 내 정렬 — 평균적으로 캐시 효율이 좋고 상수 계수가 작습니다.",
@@ -131,7 +188,7 @@ export function* quickSortInstrumented(
       const hi = stack[--sp]
       const lo = stack[--sp]
       if (lo >= hi) {
-        if (lo === hi) yield { type: "sorted", indices: [lo], line: 3 }
+        if (lo === hi) yield { type: "sorted", indices: [lo], line: 27 }
         continue
       }
       const mid = (lo + hi) >>> 1
@@ -140,59 +197,59 @@ export function* quickSortInstrumented(
         indices: [lo, mid, hi],
         range: [lo, hi + 1],
         label: "median-of-three",
-        line: 4,
+        line: 30,
       }
-      yield { type: "compare", i: mid, j: lo, line: 4 }
+      yield { type: "compare", i: mid, j: lo, line: 31 }
       if (a[mid] < a[lo]) {
         swap(a, mid, lo)
-        yield { type: "swap", i: mid, j: lo, line: 4 }
+        yield { type: "swap", i: mid, j: lo, line: 33 }
       }
-      yield { type: "compare", i: hi, j: lo, line: 4 }
+      yield { type: "compare", i: hi, j: lo, line: 35 }
       if (a[hi] < a[lo]) {
         swap(a, hi, lo)
-        yield { type: "swap", i: hi, j: lo, line: 4 }
+        yield { type: "swap", i: hi, j: lo, line: 37 }
       }
-      yield { type: "compare", i: hi, j: mid, line: 4 }
+      yield { type: "compare", i: hi, j: mid, line: 39 }
       if (a[hi] < a[mid]) {
         swap(a, hi, mid)
-        yield { type: "swap", i: hi, j: mid, line: 4 }
+        yield { type: "swap", i: hi, j: mid, line: 41 }
       }
       const pivot = a[mid]
       yield {
         type: "highlight",
         indices: [mid],
         range: [lo, hi + 1],
-        label: `pivot = ${pivot}`,
-        line: 5,
+        label: `Pivot = ${pivot}`,
+        line: 43,
       }
       let i = lo - 1
       let j = hi + 1
       for (;;) {
         for (;;) {
           i++
-          yield { type: "compareValue", i, value: pivot, line: 7 }
+          yield { type: "compareValue", i, value: pivot, line: 50 }
           if (!(a[i] < pivot)) break
         }
         for (;;) {
           j--
-          yield { type: "compareValue", i: j, value: pivot, line: 8 }
+          yield { type: "compareValue", i: j, value: pivot, line: 53 }
           if (!(a[j] > pivot)) break
         }
         if (i >= j) break
         swap(a, i, j)
-        yield { type: "swap", i, j, line: 10 }
+        yield { type: "swap", i, j, line: 56 }
       }
       yield {
         type: "highlight",
         indices: [j],
         range: [lo, hi + 1],
-        label: `분할 경계 j = ${j}`,
-        line: 11,
+        label: `분할 경계 j = ${j + 1}`,
+        line: 60,
       }
       sp = pushParts(stack, sp, lo, j, hi)
     }
   }
-  yield { type: "complete", line: 12 }
+  yield { type: "complete", line: 69 }
 }
 
 export const quick: SortAlgorithm = {

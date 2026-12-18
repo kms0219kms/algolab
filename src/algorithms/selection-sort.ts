@@ -25,15 +25,31 @@ const info: AlgorithmInfo = {
     "멀리 떨어진 원소끼리 교환하므로 같은 값의 상대 순서가 바뀔 수 있어 안정 정렬이 아닙니다.",
   ],
   pseudocode: [
-    "procedure selectionSort(A)",
-    "  for i ← 0 to n − 2",
-    "    min ← i",
-    "    for j ← i + 1 to n − 1",
-    "      if A[j] < A[min]",
-    "        min ← j",
-    "    if min ≠ i: swap A[i], A[min]",
-    "    A[i] is in its final position",
-    "  done",
+    "DECLARE N : INTEGER",
+    "DECLARE Values : ARRAY[1:N] OF INTEGER",
+    "PROCEDURE Swap(Index1 : INTEGER, Index2 : INTEGER)",
+    "    DECLARE Temp : INTEGER",
+    "    Temp ← Values[Index1]",
+    "    Values[Index1] ← Values[Index2]",
+    "    Values[Index2] ← Temp",
+    "ENDPROCEDURE",
+    "DECLARE i : INTEGER",
+    "DECLARE j : INTEGER",
+    "DECLARE MinIndex : INTEGER",
+    "FOR i ← 1 TO N - 1",
+    "    MinIndex ← i",
+    "    FOR j ← i + 1 TO N",
+    "        IF Values[j] < Values[MinIndex]",
+    "          THEN",
+    "            MinIndex ← j",
+    "        ENDIF",
+    "    NEXT j",
+    "    IF MinIndex <> i",
+    "      THEN",
+    "        CALL Swap(i, MinIndex)",
+    "    ENDIF",
+    "    // Values[i] is now in its final position",
+    "NEXT i",
   ],
   useCases: [
     "쓰기(교환) 횟수를 최소화해야 하는 경우 — 교환은 최대 n − 1회",
@@ -74,10 +90,10 @@ export function* selectionSortInstrumented(
       indices: [min],
       range: [i, n],
       label: "최솟값 후보",
-      line: 2,
+      line: 12,
     }
     for (let j = i + 1; j < n; j++) {
-      yield { type: "compare", i: j, j: min, line: 4 }
+      yield { type: "compare", i: j, j: min, line: 14 }
       if (a[j] < a[min]) {
         min = j
         yield {
@@ -85,7 +101,7 @@ export function* selectionSortInstrumented(
           indices: [min],
           range: [i, n],
           label: "최솟값 후보",
-          line: 5,
+          line: 16,
         }
       }
     }
@@ -93,11 +109,11 @@ export function* selectionSortInstrumented(
       const t = a[i]
       a[i] = a[min]
       a[min] = t
-      yield { type: "swap", i, j: min, line: 6 }
+      yield { type: "swap", i, j: min, line: 21 }
     }
-    yield { type: "sorted", indices: [i], line: 7 }
+    yield { type: "sorted", indices: [i], line: 23 }
   }
-  yield { type: "complete", line: 8 }
+  yield { type: "complete", line: 24 }
 }
 
 export const selection: SortAlgorithm = {

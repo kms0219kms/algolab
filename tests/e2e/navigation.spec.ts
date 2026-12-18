@@ -51,3 +51,56 @@ test.describe("direct navigation", () => {
     await expect(page).toHaveURL(/\/algorithms\/heap$/)
   })
 })
+
+test("shows loading feedback during startup and slow navigation", async ({
+  page,
+}) => {
+  let resumeEntry!: () => void
+  const entryHeld = new Promise<void>((resolve) => {
+    resumeEntry = resolve
+  })
+  await page.route(/\/assets\/index-[^/]+\.js$/, async (route) => {
+    await entryHeld
+    await route.continue()
+  })
+  await page.goto("/", { waitUntil: "commit" })
+  const loading = page.getByRole("status").filter({ hasText: "불러오는 중" })
+  try {
+    await expect(loading).toBeVisible()
+  } finally {
+    resumeEntry()
+  }
+  await expect(page.getByTestId("cta-lab")).toBeVisible()
+  await expect(loading).toHaveCount(0)
+
+  let resumeAbout!: () => void
+  const aboutHeld = new Promise<void>((resolve) => {
+    resumeAbout = resolve
+  })
+  await page.route(/\/assets\/about-[^/]+\.js$/, async (route) => {
+    await aboutHeld
+    await route.continue()
+  })
+  try {
+    await page.getByRole("link", { name: "소개", exact: true }).click()
+    await expect(loading).toBeVisible()
+    await expect(
+      page.getByRole("navigation", { name: "주요 메뉴" })
+    ).toBeVisible()
+  } finally {
+    resumeAbout()
+  }
+  await expect(
+    page.getByRole("heading", { name: "AlgoLab 소개" })
+  ).toBeVisible()
+  await expect(loading).toHaveCount(0)
+  await expect(page.locator("#main > :first-child")).toHaveCSS(
+    "animation-name",
+    "page-enter"
+  )
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await expect(page.locator("#main > :first-child")).toHaveCSS(
+    "animation-name",
+    "none"
+  )
+})

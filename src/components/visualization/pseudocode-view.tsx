@@ -12,7 +12,7 @@ export function PseudocodeView({
   return (
     <ol
       aria-label={label}
-      className="overflow-x-auto rounded-md border bg-muted/40 py-1.5 font-mono text-[11px] leading-5"
+      className="overflow-x-auto rounded-md border bg-muted/40 py-1.5 font-pseudocode text-[11px] leading-5"
     >
       {lines.map((line, index) => {
         const active = index === activeLine
@@ -31,7 +31,7 @@ export function PseudocodeView({
             >
               {active ? "▶" : ""}
             </span>
-            <span className="w-4 shrink-0 text-right text-muted-foreground tabular-nums select-none">
+            <span className="w-5 shrink-0 text-right text-muted-foreground tabular-nums select-none">
               {index + 1}
             </span>
             <span>{line}</span>

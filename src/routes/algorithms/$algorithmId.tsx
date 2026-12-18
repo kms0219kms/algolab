@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button"
 import { vizLeftAtom } from "@/features/laboratory/atoms"
 
 export const Route = createFileRoute("/algorithms/$algorithmId")({
+  remountDeps: ({ params }) => params.algorithmId,
   loader: ({ params }) => {
     if (!isAlgorithmId(params.algorithmId)) throw notFound()
     return { id: params.algorithmId }

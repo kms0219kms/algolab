@@ -35,7 +35,7 @@ function About() {
     <article className="mx-auto flex max-w-3xl flex-col gap-10 px-3 py-6 sm:px-6">
       <PageHeader
         title="AlgoLab 소개"
-        description="프로그램드월드(Programmed World) 회장의 개인 컴퓨터 과학 프로젝트입니다. 정렬 알고리즘을 시각화하고, 실제 성능을 측정하고, 실험을 재현 가능하게 공유하는 것을 목표로 합니다."
+        description="정렬 알고리즘을 시각화하고, 실제 성능을 측정하고, 실험을 재현 가능하게 공유하는 것을 목표로 합니다."
       />
       <Section id="goals" title="목표">
         <ul className="list-disc space-y-1 pl-5">

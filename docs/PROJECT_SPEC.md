@@ -28,7 +28,12 @@ APIs at runtime, Zustand/Redux/TanStack Query, URL shorteners.
 
 Bubble, Selection, Insertion, Merge, Quick, Heap — each with plain implementation, instrumented event generator,
 complexity (best/avg/worst/space), stability, in-place, Korean explanation, pseudocode, use cases, limitations and
-implementation notes. Must handle empty, single, duplicates, negatives, sorted, reversed, random; quick sort must not
+implementation notes. Displayed pseudocode follows Cambridge IGCSE Computer Science 0478 (2026–2028) conventions:
+uppercase keywords, PascalCase identifiers (plus conventional `i`, `j`, `k`), `←` assignment, `<>`/`<=`/`>=`,
+`DIV`/`MOD`, 4-space blocks with THEN/ELSE indented 2, explicit array bounds with a one-based `Values[1:N]` array,
+procedures defined before the main program, `//` comments, numbered lines, Courier New font. It mirrors the
+implementations exactly (indices shifted by one; `break`/`return`/`continue` rewritten with flags or REPEAT/UNTIL and
+nested IFs, because IGCSE AND is not short-circuit). Must handle empty, single, duplicates, negatives, sorted, reversed, random; quick sort must not
 overflow the stack.
 
 ## 5. Visualization

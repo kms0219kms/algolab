@@ -20,15 +20,32 @@ const info: AlgorithmInfo = {
     "같은 값은 교환하지 않으므로(엄격한 > 비교) 안정 정렬입니다.",
   ],
   pseudocode: [
-    "procedure bubbleSort(A)",
-    "  for end ← n − 1 down to 1",
-    "    swapped ← false",
-    "    for i ← 0 to end − 1",
-    "      if A[i] > A[i + 1]",
-    "        swap A[i], A[i + 1]; swapped ← true",
-    "    A[end] is in its final position",
-    "    if not swapped: break        ▷ early exit",
-    "  done",
+    "DECLARE N : INTEGER",
+    "DECLARE Values : ARRAY[1:N] OF INTEGER",
+    "PROCEDURE Swap(Index1 : INTEGER, Index2 : INTEGER)",
+    "    DECLARE Temp : INTEGER",
+    "    Temp ← Values[Index1]",
+    "    Values[Index1] ← Values[Index2]",
+    "    Values[Index2] ← Temp",
+    "ENDPROCEDURE",
+    "DECLARE Last : INTEGER",
+    "DECLARE i : INTEGER",
+    "DECLARE Swapped : BOOLEAN",
+    "Last ← N",
+    "Swapped ← TRUE",
+    "// stop early once a pass makes no swaps",
+    "WHILE Last >= 2 AND Swapped DO",
+    "    Swapped ← FALSE",
+    "    FOR i ← 1 TO Last - 1",
+    "        IF Values[i] > Values[i + 1]",
+    "          THEN",
+    "            CALL Swap(i, i + 1)",
+    "            Swapped ← TRUE",
+    "        ENDIF",
+    "    NEXT i",
+    "    // Values[Last] is now in its final position",
+    "    Last ← Last - 1",
+    "ENDWHILE",
   ],
   useCases: [
     "정렬 알고리즘의 기본 개념(비교, 교환, 불변식)을 설명하는 교육용 예제",
@@ -70,26 +87,26 @@ export function* bubbleSortInstrumented(
       type: "highlight",
       indices: [],
       range: [0, end + 1],
-      label: `패스: 0..${end}`,
-      line: 1,
+      label: `패스: 1..${end + 1}`,
+      line: 16,
     }
     for (let i = 0; i < end; i++) {
-      yield { type: "compare", i, j: i + 1, line: 4 }
+      yield { type: "compare", i, j: i + 1, line: 17 }
       if (a[i] > a[i + 1]) {
         const t = a[i]
         a[i] = a[i + 1]
         a[i + 1] = t
         swapped = true
-        yield { type: "swap", i, j: i + 1, line: 5 }
+        yield { type: "swap", i, j: i + 1, line: 19 }
       }
     }
-    yield { type: "sorted", indices: [end], line: 6 }
+    yield { type: "sorted", indices: [end], line: 23 }
     if (!swapped) {
-      yield { type: "sorted", indices: range(0, end), line: 7 }
+      yield { type: "sorted", indices: range(0, end), line: 14 }
       break
     }
   }
-  yield { type: "complete", line: 8 }
+  yield { type: "complete", line: 25 }
 }
 
 function range(from: number, to: number): number[] {

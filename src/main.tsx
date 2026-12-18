@@ -9,6 +9,13 @@ import { NotFound } from "@/components/layout/not-found"
 
 const router = createRouter({
   routeTree,
+  defaultPendingComponent: () => (
+    <div className="page-loading" role="status">
+      페이지를 불러오는 중…
+    </div>
+  ),
+  defaultPendingMs: 180,
+  defaultPendingMinMs: 0,
   defaultPreload: "intent",
   scrollRestoration: true,
   defaultNotFoundComponent: NotFound,

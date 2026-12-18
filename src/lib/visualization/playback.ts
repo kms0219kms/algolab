@@ -222,20 +222,28 @@ export function describeEvent(
   if (!event) return "대기 중"
   switch (event.type) {
     case "compare":
-      return `비교: A[${event.i}] (${values[event.i]}) ↔ A[${event.j}] (${values[event.j]})`
+      return `비교: ${cell(event.i)} (${values[event.i]}) ↔ ${cell(event.j)} (${values[event.j]})`
     case "compareValue":
-      return `비교: A[${event.i}] (${values[event.i]}) ↔ 기준값 ${event.value}`
+      return `비교: ${cell(event.i)} (${values[event.i]}) ↔ 기준값 ${event.value}`
     case "swap":
-      return `교환: A[${event.i}] ⇄ A[${event.j}]`
+      return `교환: ${cell(event.i)} ⇄ ${cell(event.j)}`
     case "write":
-      return `쓰기: A[${event.i}] ← ${event.value}`
+      return `쓰기: ${cell(event.i)} ← ${event.value}`
     case "highlight":
       return `표시: ${event.label}`
     case "sorted":
       return event.indices.length === 1
-        ? `확정: A[${event.indices[0]}]`
+        ? `확정: ${cell(event.indices[0])}`
         : `확정: ${event.indices.length}개 원소`
     case "complete":
       return "완료"
   }
+}
+
+/**
+ * Displayed pseudocode follows Cambridge IGCSE conventions (one-based `Values` array),
+ * while events carry zero-based indices.
+ */
+function cell(index: number): string {
+  return `Values[${index + 1}]`
 }

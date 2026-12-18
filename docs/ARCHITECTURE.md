@@ -21,7 +21,7 @@ Dependency direction is strictly downward. `algorithms/` and `lib/` never import
 
 | Module | Responsibility |
 | --- | --- |
-| `algorithms/*-sort.ts` | `sort(a)` (timing) and `instrumented(a)` generator yielding `SortEvent`s (compare / compareValue / swap / write / highlight / sorted / complete, each with a pseudocode `line`). |
+| `algorithms/*-sort.ts` | `sort(a)` (timing) and `instrumented(a)` generator yielding `SortEvent`s (compare / compareValue / swap / write / highlight / sorted / complete, each with a pseudocode `line`). `info.pseudocode` is IGCSE 0478 pseudocode over a one-based `Values` array; events keep zero-based indices and `describeEvent` shows them as `Values[i + 1]`. `tests/unit/pseudocode.test.ts` validates the conventions and that every event points at a matching line. |
 | `algorithms/instrumentation.ts` | Counting semantics (`accumulateEvent`, `countOperations`). |
 | `algorithms/registry.ts` | Algorithm map + `ALGORITHM_IMPLEMENTATION_VERSION`. |
 | `lib/random/prng.ts` | Mulberry32, `deriveSeed` (fmix32-based), crypto-based `randomSeed` for the dice button only. |
@@ -39,6 +39,13 @@ Dependency direction is strictly downward. `algorithms/` and `lib/` never import
 | `features/laboratory/atoms.ts` | All lab atoms (see below). |
 | `features/laboratory/use-benchmark-runner.ts` | Bridges write-only atoms and the module-level `BenchmarkClient`. |
 | `features/sharing/use-fragment-import.ts` | Reacts to `#e=` changes, decodes, applies via `applyExperimentAtom`. |
+
+## Page loading and navigation
+
+The HTML entry shows a Korean loading status while the React root is empty. TanStack Router
+uses the same sorting-bar indicator for route loads pending after 180 ms, with no minimum
+display time. CSS animates the incoming page inside the main landmark, keeping the header
+and footer steady. Both animations run only when the user permits motion.
 
 ## State management (Jotai)
 
